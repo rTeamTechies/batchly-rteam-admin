@@ -1,0 +1,153 @@
+<div class="page-header">
+  <h1 class="page-title">Plans &amp; Pricing</h1>
+  <button type="button" class="btn-primary-custom" (click)="openCreatePlan()">Add Plan</button>
+</div>
+
+<div class="filter-row">
+  <label class="checkbox-inline">
+    <input type="checkbox" [(ngModel)]="includeInactive" (change)="loadPlans()" />
+    Include inactive plans
+  </label>
+</div>
+
+@for (plan of plans; track plan.planId) {
+  <div class="content-box plan-card">
+    <div class="plan-card-header">
+      <div>
+        <h2>{{ plan.name }}</h2>
+        <p>{{ plan.description || 'No description' }}</p>
+      </div>
+      <div class="plan-card-actions">
+        <span [class]="'status-chip status-chip--' + (plan.active ? 'ACTIVE' : 'INACTIVE')">
+          {{ plan.active ? 'ACTIVE' : 'INACTIVE' }}
+        </span>
+        <button type="button" class="link-btn" (click)="openEditPlan(plan)">Edit</button>
+        <button type="button" class="link-btn danger" (click)="openDeletePlan(plan)">Delete</button>
+      </div>
+    </div>
+
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Cycle</th>
+          <th>Price</th>
+          <th>Currency</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pricing of pricingList(plan); track pricing['planPricingId']) {
+          <tr>
+            <td>{{ pricing['cycleDisplayName'] || pricing['cycleCode'] }}</td>
+            <td>{{ rupee(pricing['price']) }}</td>
+            <td>{{ pricing['currency'] }}</td>
+            <td>
+              <span [class]="'status-chip status-chip--' + (pricing['active'] ? 'ACTIVE' : 'INACTIVE')">
+                {{ pricing['active'] ? 'ACTIVE' : 'INACTIVE' }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No pricing configured for this plan.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @empty {
+  <div class="content-box">
+    <p>No plans found. Create a plan to get started.</p>
+  </div>
+}
+
+@if (planModalOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card content-box modal-card-wide">
+      <h3>{{ editingPlan ? 'Edit Plan' : 'Add Plan' }}</h3>
+
+      <div class="form-group">
+        <label>Name</label>
+        <input class="form-control" [(ngModel)]="planForm.name" placeholder="e.g. STANDARD" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="planForm.description"></textarea>
+      </div>
+      <label class="checkbox-inline mb-3">
+        <input type="checkbox" [(ngModel)]="planForm.active" />
+        Active
+      </label>
+
+      <h4 class="section-title">Pricing</h4>
+      <p class="section-help">Select billing cycles and set prices. Unchecked cycles are removed on save.</p>
+      <table class="table table-bordered pricing-form-table">
+        <thead>
+          <tr>
+            <th>Include</th>
+            <th>Cycle</th>
+            <th>Price</th>
+            <th>Currency</th>
+            <th>Active</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pricingRows; track row.billingCycleId) {
+            <tr>
+              <td>
+                <input type="checkbox" [(ngModel)]="row.included" />
+              </td>
+              <td>{{ row.cycleLabel }}</td>
+              <td>
+                <input
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [(ngModel)]="row.price"
+                  [disabled]="!row.included"
+                />
+              </td>
+              <td>
+                <input
+                  class="form-control"
+                  [(ngModel)]="row.currency"
+                  maxlength="3"
+                  [disabled]="!row.included"
+                />
+              </td>
+              <td>
+                <input type="checkbox" [(ngModel)]="row.active" [disabled]="!row.included" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-custom" (click)="closePlanModal()" [disabled]="saving">Cancel</button>
+        <button type="button" class="btn-primary-custom" (click)="savePlan()" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save Plan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deletePlanModalOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card content-box">
+      <h3>Delete Plan</h3>
+      <p>
+        Delete plan <strong>{{ deletePlanTarget?.name }}</strong>?
+        This also removes all pricing rows for the plan. Plans used by subscriptions cannot be deleted.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-custom" (click)="closeDeletePlan()" [disabled]="saving">Cancel</button>
+        <button type="button" class="btn-danger-custom" (click)="confirmDeletePlan()" [disabled]="saving">
+          {{ saving ? 'Deleting...' : 'Delete Plan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,85 @@
+<h1 class="page-title">Billing</h1>
+
+<div class="filter-row">
+  <select class="form-control" [(ngModel)]="filters['status']">
+    <option value="">Any Status</option>
+    <option value="DUE">Due</option>
+    <option value="OVERDUE">Overdue</option>
+    <option value="PAID">Paid</option>
+    <option value="WAIVED">Waived</option>
+  </select>
+  <input class="form-control" placeholder="Business ID" [(ngModel)]="filters['businessId']" />
+  <button type="button" class="btn-primary-custom" (click)="applyFilters()">Apply</button>
+  <button type="button" class="btn-secondary-custom" (click)="resetFilters()">Reset</button>
+</div>
+
+<div class="content-box">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Business</th>
+        <th>Period</th>
+        <th>Plan</th>
+        <th>Due Date</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of payments; track p['paymentId']) {
+        <tr>
+          <td>{{ p['businessName'] }}</td>
+          <td>{{ p['billingPeriodStart'] }} to {{ p['billingPeriodEnd'] }}</td>
+          <td>{{ p['planDisplayName'] || p['planName'] }}</td>
+          <td>{{ p['dueDate'] }}</td>
+          <td>{{ rupee(p['amount']) }}</td>
+          <td><span [class]="'status-chip status-chip--' + p['status']">{{ p['status'] }}</span></td>
+          <td class="action-cell">
+            @if (canMark(p)) {
+              <button type="button" class="link-btn" (click)="openMarkPaid(p)">Mark Paid</button>
+              <button type="button" class="link-btn muted" (click)="waive(p)">Waive</button>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">No payments found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (markPaidOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card content-box">
+      <h3>Mark Payment Paid</h3>
+      <div class="form-group">
+        <label>Payment Date</label>
+        <input class="form-control" type="date" [(ngModel)]="paymentForm.paymentDate" />
+      </div>
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select class="form-control" [(ngModel)]="paymentForm.paymentMode">
+          <option value="GPAY">GPay</option>
+          <option value="UPI">UPI</option>
+          <option value="BANK_TRANSFER">Bank Transfer</option>
+          <option value="CASH">Cash</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Transaction Reference</label>
+        <input class="form-control" [(ngModel)]="paymentForm.transactionReference" />
+      </div>
+      <div class="form-group">
+        <label>Remarks</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="paymentForm.remarks"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-custom" (click)="closeMarkPaid()">Close</button>
+        <button type="button" class="btn-primary-custom" (click)="markPaid()">Mark Paid</button>
+      </div>
+    </div>
+  </div>
+}

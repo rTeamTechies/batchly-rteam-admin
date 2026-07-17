@@ -1,0 +1,70 @@
+<h1 class="page-title">Dashboard</h1>
+
+<style>
+  .dashboard-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .mb-4 { margin-bottom: 16px; }
+  .mt-3 { margin-top: 12px; }
+  .m-0 { margin: 0; }
+  .text-muted { color: #64748b; }
+  .d-flex { display: flex; }
+  .justify-content-between { justify-content: space-between; }
+  .align-items-center { align-items: center; }
+</style>
+
+<div class="kpi-grid mb-4">
+  <div class="kpi-card"><span>Total Businesses</span><strong>{{ num('totalBusinesses') }}</strong></div>
+  <div class="kpi-card"><span>Active</span><strong>{{ num('activeBusinesses') }}</strong></div>
+  <div class="kpi-card"><span>Inactive</span><strong>{{ num('inactiveBusinesses') }}</strong></div>
+  <div class="kpi-card"><span>On Free Trial</span><strong>{{ num('trialBusinesses') }}</strong></div>
+  <div class="kpi-card"><span>Due Payments</span><strong>{{ num('duePayments') }}</strong></div>
+  <div class="kpi-card"><span>Overdue Payments</span><strong>{{ num('overduePayments') }}</strong></div>
+</div>
+
+<div class="dashboard-panels">
+  <div class="content-box">
+      <h3>Recent Businesses</h3>
+      <table class="table table-bordered mt-3">
+        <thead>
+          <tr><th>Name</th><th>Owner</th><th>Plan</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (item of asList('recentBusinesses'); track item['businessId']) {
+            <tr>
+              <td>{{ item['businessName'] }}</td>
+              <td>{{ item['ownerName'] }}</td>
+              <td>{{ item['planName'] || '-' }}</td>
+              <td><span [class]="'status-chip status-chip--' + (item['active'] ? 'ACTIVE' : 'INACTIVE')">{{ item['active'] ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="text-muted">No businesses yet.</td></tr>
+          }
+        </tbody>
+      </table>
+  </div>
+  <div class="content-box">
+      <div class="d-flex justify-content-between align-items-center">
+        <h3 class="m-0">Overdue Payments</h3>
+        <a routerLink="/billing">View all</a>
+      </div>
+      <table class="table table-bordered mt-3">
+        <thead>
+          <tr><th>Business</th><th>Due Date</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+          @for (item of asList('overduePaymentItems'); track item['paymentId']) {
+            <tr>
+              <td>{{ item['businessName'] }}</td>
+              <td>{{ item['dueDate'] }}</td>
+              <td>{{ item['amount'] }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="text-muted">No overdue payments.</td></tr>
+          }
+        </tbody>
+      </table>
+  </div>
+</div>

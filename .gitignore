@@ -1,0 +1,32 @@
+# Dependencies
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# Angular / build output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+.angular/cache
+.angular/
+
+# IDEs and editors
+/.idea
+/.vscode
+*.launch
+.project
+.classpath
+.c9/
+*.sublime-workspace
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log

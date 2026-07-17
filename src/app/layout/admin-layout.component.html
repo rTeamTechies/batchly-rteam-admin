@@ -1,0 +1,32 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <mat-icon>admin_panel_settings</mat-icon>
+      <div>
+        <strong>Batchly</strong>
+        <small>R-Team Admin</small>
+      </div>
+    </div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active"><mat-icon>dashboard</mat-icon>Dashboard</a>
+      <a routerLink="/businesses" routerLinkActive="active"><mat-icon>business</mat-icon>Businesses</a>
+      <a routerLink="/business-types" routerLinkActive="active"><mat-icon>category</mat-icon>Business Types</a>
+      <a routerLink="/plans" routerLinkActive="active"><mat-icon>sell</mat-icon>Plans</a>
+      <a routerLink="/billing" routerLinkActive="active"><mat-icon>payments</mat-icon>Billing</a>
+    </nav>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <strong>{{ adminName }}</strong>
+        <small>{{ adminEmail }}</small>
+      </div>
+      <button type="button" class="btn-secondary-custom" (click)="logout()">
+        <mat-icon>logout</mat-icon> Logout
+      </button>
+    </header>
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

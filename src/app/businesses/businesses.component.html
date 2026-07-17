@@ -1,0 +1,96 @@
+<h1 class="page-title">Businesses</h1>
+
+<div class="filter-row">
+  <input class="form-control" placeholder="Search by name or owner" [(ngModel)]="search" (keyup.enter)="load(0)" />
+  <select class="form-control" [(ngModel)]="activeFilter" (change)="load(0)">
+    <option value="">Any status</option>
+    <option value="true">Active</option>
+    <option value="false">Inactive</option>
+  </select>
+  <button type="button" class="btn-primary-custom" (click)="load(0)">Search</button>
+</div>
+
+<div class="content-box">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Business</th>
+        <th>Owner</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of businesses; track b['businessId']) {
+        <tr>
+          <td>{{ b['businessId'] }}</td>
+          <td>{{ b['businessName'] }}</td>
+          <td>{{ b['ownerName'] }}</td>
+          <td>{{ b['email'] }}</td>
+          <td><span [class]="'status-chip status-chip--' + (b['active'] ? 'ACTIVE' : 'INACTIVE')">{{ b['active'] ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+          <td><button type="button" class="link-btn" (click)="openDetail(b)">View</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">No businesses found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (selected) {
+  <div class="detail-backdrop">
+    <div class="detail-panel content-box">
+      <div class="detail-header">
+        <h2>{{ business()?.['businessName'] }}</h2>
+        <button type="button" class="btn-secondary-custom" (click)="closeDetail()">Close</button>
+      </div>
+
+      <div class="detail-actions">
+        @if (business()?.['active']) {
+          <button type="button" class="btn-danger-custom" (click)="deactivate()">Deactivate Account</button>
+        } @else {
+          <button type="button" class="btn-primary-custom" (click)="activate()">Activate Account</button>
+        }
+        <button type="button" class="btn-secondary-custom" (click)="generateDue()">Generate Monthly Due</button>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <h4>Business</h4>
+          <p><strong>Owner:</strong> {{ business()?.['ownerName'] }}</p>
+          <p><strong>Email:</strong> {{ business()?.['email'] }}</p>
+          <p><strong>Phone:</strong> {{ business()?.['contactNumber'] }}</p>
+          <p><strong>Address:</strong> {{ business()?.['address'] || '-' }}</p>
+        </div>
+        <div>
+          <h4>Subscription</h4>
+          <p><strong>Plan:</strong> {{ subscription()?.['planDisplayName'] || subscription()?.['planName'] || '-' }}</p>
+          <p><strong>Status:</strong> <span [class]="'status-chip status-chip--' + subscription()?.['status']">{{ subscription()?.['status'] || '-' }}</span></p>
+          <p><strong>Trial Ends:</strong> {{ subscription()?.['trialEndDate'] || '-' }}</p>
+          <p><strong>Next Billing:</strong> {{ subscription()?.['nextBillingDate'] || '-' }}</p>
+        </div>
+      </div>
+
+      <h4>Users</h4>
+      <table class="table table-bordered">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Last Login</th></tr>
+        </thead>
+        <tbody>
+          @for (u of users; track u['userId']) {
+            <tr>
+              <td>{{ u['fullName'] }}</td>
+              <td>{{ u['email'] }}</td>
+              <td>{{ u['role'] }}</td>
+              <td>{{ u['lastLogin'] || '-' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4">No users found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

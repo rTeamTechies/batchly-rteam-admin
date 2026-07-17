@@ -1,0 +1,92 @@
+<div class="page-header">
+  <h1 class="page-title">Business Types</h1>
+  <button type="button" class="btn-primary-custom" (click)="openCreate()">Add Business Type</button>
+</div>
+
+<div class="filter-row">
+  <label class="checkbox-inline">
+    <input type="checkbox" [(ngModel)]="includeInactive" (change)="load()" />
+    Include inactive types
+  </label>
+</div>
+
+<div class="content-box">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Display Name</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (type of types; track type.businessTypeId) {
+        <tr>
+          <td>{{ type.businessTypeId }}</td>
+          <td>{{ type.typeCode }}</td>
+          <td>{{ type.displayName }}</td>
+          <td>
+            <span [class]="'status-chip status-chip--' + (type.active ? 'ACTIVE' : 'INACTIVE')">
+              {{ type.active ? 'ACTIVE' : 'INACTIVE' }}
+            </span>
+          </td>
+          <td class="action-cell">
+            <button type="button" class="link-btn" (click)="openEdit(type)">Edit</button>
+            <button type="button" class="link-btn danger" (click)="openDelete(type)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No business types found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (modalOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card content-box">
+      <h3>{{ editing ? 'Edit Business Type' : 'Add Business Type' }}</h3>
+      <div class="form-group">
+        <label>Type Code</label>
+        <input class="form-control" [(ngModel)]="form.typeCode" placeholder="e.g. COACHING_CENTER" />
+      </div>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input class="form-control" [(ngModel)]="form.displayName" placeholder="e.g. Coaching center (physical)" />
+      </div>
+      <label class="checkbox-inline">
+        <input type="checkbox" [(ngModel)]="form.active" />
+        Active
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-custom" (click)="closeModal()" [disabled]="saving">Cancel</button>
+        <button type="button" class="btn-primary-custom" (click)="save()" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleteModalOpen) {
+  <div class="modal-backdrop">
+    <div class="modal-card content-box">
+      <h3>Delete Business Type</h3>
+      <p>
+        Delete <strong>{{ deleteTarget?.displayName }}</strong>
+        (<code>{{ deleteTarget?.typeCode }}</code>)?
+        Types used by businesses cannot be deleted.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-custom" (click)="closeDelete()" [disabled]="saving">Cancel</button>
+        <button type="button" class="btn-danger-custom" (click)="confirmDelete()" [disabled]="saving">
+          {{ saving ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
