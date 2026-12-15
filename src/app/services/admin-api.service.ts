@@ -8,13 +8,16 @@ export class AdminApiService {
 
   constructor(private readonly http: HttpClient) {}
 
-  /** Use dev proxy on localhost/127.0.0.1 to avoid cross-origin calls during ng serve. */
+  /** Localhost uses ng proxy; prod uses same-origin /api/; LAN hits :8085 directly. */
   private resolveBaseUrl(): string {
     if (typeof window === 'undefined') {
       return '/api/';
     }
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1') {
+      return '/api/';
+    }
+    if (host === 'mybatchly.in' || host === 'www.mybatchly.in') {
       return '/api/';
     }
     return `http://${host}:8085/api/`;

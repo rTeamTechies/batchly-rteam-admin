@@ -46,7 +46,7 @@ export class BillingComponent implements OnInit {
   }
 
   canMark(payment: Record<string, unknown>): boolean {
-    return ['DUE', 'OVERDUE'].includes(String(payment['status'] ?? ''));
+    return ['DUE', 'OVERDUE', 'PENDING_CONFIRMATION'].includes(String(payment['status'] ?? ''));
   }
 
   openMarkPaid(payment: Record<string, unknown>): void {
@@ -92,7 +92,7 @@ export class BillingComponent implements OnInit {
   }
 
   rupee(value: unknown): string {
-    return Number(value ?? 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    return Number(value ?? 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 2 });
   }
 
   private today(): string {

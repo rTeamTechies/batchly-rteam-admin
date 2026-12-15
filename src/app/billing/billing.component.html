@@ -3,9 +3,10 @@
 <div class="filter-row">
   <select class="form-control" [(ngModel)]="filters['status']">
     <option value="">Any Status</option>
-    <option value="DUE">Due</option>
-    <option value="OVERDUE">Overdue</option>
-    <option value="PAID">Paid</option>
+      <option value="DUE">Due</option>
+      <option value="OVERDUE">Overdue</option>
+      <option value="PENDING_CONFIRMATION">Pending confirmation</option>
+      <option value="PAID">Paid</option>
     <option value="WAIVED">Waived</option>
   </select>
   <input class="form-control" placeholder="Business ID" [(ngModel)]="filters['businessId']" />
@@ -17,6 +18,7 @@
   <table class="table table-bordered">
     <thead>
       <tr>
+        <th>Invoice</th>
         <th>Business</th>
         <th>Period</th>
         <th>Plan</th>
@@ -29,6 +31,7 @@
     <tbody>
       @for (p of payments; track p['paymentId']) {
         <tr>
+          <td>{{ p['invoiceNo'] || '-' }}</td>
           <td>{{ p['businessName'] }}</td>
           <td>{{ p['billingPeriodStart'] }} to {{ p['billingPeriodEnd'] }}</td>
           <td>{{ p['planDisplayName'] || p['planName'] }}</td>
@@ -45,7 +48,7 @@
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="7">No payments found.</td></tr>
+        <tr><td colspan="8">No payments found.</td></tr>
       }
     </tbody>
   </table>

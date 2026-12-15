@@ -74,6 +74,11 @@ a {
   color: #075985;
 }
 
+.status-chip--PENDING_CONFIRMATION {
+  background: #fef3c7;
+  color: #b45309;
+}
+
 .status-chip--SUSPENDED,
 .status-chip--EXPIRED {
   background: #ffedd5;

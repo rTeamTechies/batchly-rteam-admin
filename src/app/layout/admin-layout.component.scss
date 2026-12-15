@@ -13,19 +13,21 @@
 
 .admin-brand {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 20px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 16px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.admin-brand mat-icon {
-  color: #38bdf8;
-}
-
-.admin-brand strong {
-  display: block;
-  font-size: 16px;
+.admin-brand img {
+  width: 100%;
+  max-width: 176px;
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 8px;
 }
 
 .admin-brand small {
